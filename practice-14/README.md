@@ -63,7 +63,11 @@ GitHub Actions запускает тот же quality gate, отдельный P
 Отдельные команды: npm.cmd run test:db и npm.cmd run release:files.
 db:prepare выполняется один раз в новой пустой тестовой базе, поскольку
 тест меняет данные. Не использовать рабочую базу для test:db.
-Протоколы контейнеров, smoke и БД сохраняются отдельно без секретов.
+Контейнерный запуск проверен: API и PostgreSQL healthy, smoke проходит,
+данные переживают restart API. При остановке БД liveness=200, readiness=503;
+после запуска readiness=200. UID контейнера 1000, .env и ESLint отсутствуют.
+Проверены ответ 413 и совпадение request id с JSON-журналом.
+Протоколы контейнеров, smoke и БД сохраняются локально без секретов.
 
 ## Вариант 8
 
@@ -75,7 +79,10 @@ JSON_BODY_LIMIT_BYTES задаёт допустимый размер JSON-тел
 
 ## Версия и демонстрация
 
-Релизный коммит: git log -1 --format=%H -- practice-14.
+Релизный коммит: git rev-list -n 1 v1.0.0.
+[Аннотированный тег v1.0.0](https://github.com/Nikak14/TIP-practice/tree/v1.0.0).
+[Проверки GitHub Actions](https://github.com/Nikak14/TIP-practice/actions/workflows/practices-13-14.yml).
+[Успешный запуск на коде релиза](https://github.com/Nikak14/TIP-practice/actions/runs/46657968363).
 Аннотированный тег создаётся после контейнерной проверки; опубликованный тег
 нельзя переносить. Фактические SHA, тег и статус CI фиксируются в RELEASE-STATUS.txt.
 План показа и запасной сценарий — docs/DEMO.md, эксплуатация — docs/OPERATIONS.md.
