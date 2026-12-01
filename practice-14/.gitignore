@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+*.dump
+node_modules/
+*.log
+coverage/
+*-results.txt
+baseline-*.txt
+database-*.txt
+RELEASE-STATUS.txt
+.DS_Store
+lint-fixes.txt

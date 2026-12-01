@@ -1,0 +1,56 @@
+name: Practices 13 and 14
+on:
+  push:
+    paths:
+      [
+        "practice-13/**",
+        "practice-14/**",
+        ".github/workflows/practices-13-14.yml",
+      ]
+  pull_request:
+    paths:
+      [
+        "practice-13/**",
+        "practice-14/**",
+        ".github/workflows/practices-13-14.yml",
+      ]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        practice: [practice-13, practice-14]
+    defaults:
+      run:
+        working-directory: ${{ matrix.practice }}
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: tip_tasks_test
+          POSTGRES_USER: tip_app
+          POSTGRES_PASSWORD: ci_test_only
+        options: >-
+          --health-cmd "pg_isready -U tip_app -d tip_tasks_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+        ports: ["5432:5432"]
+    env:
+      DATABASE_URL: postgresql://tip_app:ci_test_only@127.0.0.1:5432/tip_tasks_test
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.practice }}/package-lock.json
+      - run: npm ci
+      - run: npm run quality
+      - run: npm run db:prepare
+      - run: npm run test:db
+      - if: matrix.practice == 'practice-14'
+        run: npm run release:files
+      - if: matrix.practice == 'practice-14'
+        run: docker build --tag tip-pr14:${{ github.sha }} .
